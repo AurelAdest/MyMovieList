@@ -1,0 +1,170 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+
+import '../models/film.dart';
+import '../utils/format_tanggal.dart';
+import 'chip_filter.dart';
+
+class PosterFilm extends StatelessWidget {
+  final Film film;
+  final double width;
+  final double height;
+
+  const PosterFilm({
+    super.key,
+    required this.film,
+    required this.width,
+    required this.height,
+  });
+
+  Widget _placeholder() {
+    return Container(
+      width: width,
+      height: height,
+      color: Colors.grey.shade300,
+      child: Icon(Icons.movie, size: 36, color: Colors.grey.shade600),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final path = film.posterPath;
+    if (path == null) return _placeholder();
+    return Image.file(
+      File(path),
+      width: width,
+      height: height,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => _placeholder(),
+    );
+  }
+}
+
+class KartuFilm extends StatelessWidget {
+  final Film film;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+  final VoidCallback onDoubleTap;
+
+  const KartuFilm({
+    super.key,
+    required this.film,
+    required this.onTap,
+    required this.onLongPress,
+    required this.onDoubleTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        onDoubleTap: onDoubleTap,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: PosterFilm(film: film, width: 64, height: 90),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      film.judul,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      film.genre,
+                      style: TextStyle(
+                        color: warnaGenre(film.genre),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      formatTanggal(film.tglTonton),
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.star, color: Colors.amber),
+              const SizedBox(width: 2),
+              Text(
+                film.rating.toStringAsFixed(1),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 4),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class KartuFilmMini extends StatelessWidget {
+  final Film film;
+  final VoidCallback onTap;
+
+  const KartuFilmMini({super.key, required this.film, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 130,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: PosterFilm(
+                  film: film,
+                  width: double.infinity,
+                  height: double.infinity,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+                child: Text(
+                  film.judul,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+                child: Row(
+                  children: [
+                    const Icon(Icons.star, size: 14, color: Colors.amber),
+                    const SizedBox(width: 2),
+                    Text(film.rating.toStringAsFixed(1)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
