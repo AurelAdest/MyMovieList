@@ -38,7 +38,6 @@ class MyApp extends StatelessWidget {
           foregroundColor: Colors.white,
         ),
 
-        // Filled Button
         filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
             backgroundColor: warnaUtama,

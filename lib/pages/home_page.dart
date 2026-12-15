@@ -58,6 +58,12 @@ class _HomePageState extends State<HomePage> {
     ),
   ];
 
+  void _tambahFilm(Film film) {
+    setState(() {
+      _daftarFilm.add(film);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -65,7 +71,7 @@ class _HomePageState extends State<HomePage> {
         index: _indeks,
         children: [
           BerandaPage(daftarFilm: _daftarFilm),
-          FilmListPage(daftarFilm: _daftarFilm),
+          FilmListPage(daftarFilm: _daftarFilm, onTambah: _tambahFilm),
           const ProfilPage(),
         ],
       ),
