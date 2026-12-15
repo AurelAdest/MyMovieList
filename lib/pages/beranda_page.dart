@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'film_detail_page.dart';
 import '../models/film.dart';
 import '../utils/statistik.dart';
 import '../widgets/kartu_film.dart';
@@ -34,10 +35,7 @@ class BerandaPage extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        Color.fromARGB(255, 58, 102, 183),
-                        Color.fromARGB(255, 90, 130, 200),
-                      ],
+                      colors: [Color(0xFF3A66B7), Color(0xFF3A66B7)],
                     ),
                     borderRadius: const BorderRadius.vertical(
                       bottom: Radius.circular(28),
@@ -108,9 +106,12 @@ class BerandaPage extends StatelessWidget {
                         return KartuFilmMini(
                           film: film,
                           onTap: () {
-                            ScaffoldMessenger.of(
+                            Navigator.push(
                               context,
-                            ).showSnackBar(SnackBar(content: Text(film.judul)));
+                              MaterialPageRoute(
+                                builder: (_) => FilmDetailPage(film: film),
+                              ),
+                            );
                           },
                         );
                       },

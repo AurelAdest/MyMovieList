@@ -64,6 +64,17 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  void _ubahFilm(Film film) {
+    final indeks = _daftarFilm.indexWhere((f) => f.id == film.id);
+    if (indeks >= 0) {
+      setState(() => _daftarFilm[indeks] = film);
+    }
+  }
+
+  void _hapusFilm(String id) {
+    setState(() => _daftarFilm.removeWhere((f) => f.id == id));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -71,7 +82,12 @@ class _HomePageState extends State<HomePage> {
         index: _indeks,
         children: [
           BerandaPage(daftarFilm: _daftarFilm),
-          FilmListPage(daftarFilm: _daftarFilm, onTambah: _tambahFilm),
+          FilmListPage(
+            daftarFilm: _daftarFilm,
+            onTambah: _tambahFilm,
+            onUbah: _ubahFilm,
+            onHapus: _hapusFilm,
+          ),
           const ProfilPage(),
         ],
       ),

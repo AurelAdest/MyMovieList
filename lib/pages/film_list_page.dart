@@ -4,23 +4,21 @@ import '../models/film.dart';
 import '../widgets/chip_filter.dart';
 import '../widgets/form_film_dialog.dart';
 import '../widgets/kartu_film.dart';
-
-const List<String> daftarGenre = [
-  'Action',
-  'Drama',
-  'Comedy',
-  'Horror',
-  'Sci-Fi',
-];
+import 'film_detail_page.dart';
+import 'film_edit_page.dart';
 
 class FilmListPage extends StatefulWidget {
   final List<Film> daftarFilm;
   final ValueChanged<Film> onTambah;
+  final ValueChanged<Film> onUbah;
+  final ValueChanged<String> onHapus;
 
   const FilmListPage({
     super.key,
     required this.daftarFilm,
     required this.onTambah,
+    required this.onUbah,
+    required this.onHapus,
   });
 
   @override
@@ -29,6 +27,7 @@ class FilmListPage extends StatefulWidget {
 
 class _FilmListPageState extends State<FilmListPage> {
   static const Color warnaUtama = Color(0xFF3A66B7);
+  static const Color warnaTeks = Color(0xFF26364D);
 
   String _filterGenre = '';
 
@@ -86,19 +85,12 @@ class _FilmListPageState extends State<FilmListPage> {
                 ),
               ),
               const SizedBox(height: 16),
-
               FormFilm(
                 labelSubmit: 'SIMPAN',
-
-                onBatal: () {
-                  Navigator.pop(dialogContext);
-                },
-
+                onBatal: () => Navigator.pop(dialogContext),
                 onSubmit: (film) {
                   Navigator.pop(dialogContext);
-
                   widget.onTambah(film);
-
                   _pesan(
                     'Film "${film.judul}" berhasil ditambahkan',
                     warna: Colors.green,
@@ -112,19 +104,72 @@ class _FilmListPageState extends State<FilmListPage> {
     );
   }
 
+  void _bukaDetail(Film film) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => FilmDetailPage(film: film)),
+    );
+  }
+
+  Future<void> _bukaEdit(Film film) async {
+    final hasil = await Navigator.push<Film>(
+      context,
+      MaterialPageRoute(builder: (_) => FilmEditPage(film: film)),
+    );
+
+    if (hasil == null || !mounted) return;
+
+    widget.onUbah(hasil);
+
+    _pesan('Film "${hasil.judul}" berhasil diperbarui', warna: warnaUtama);
+  }
+
+  void _konfirmasiHapus(Film film) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text('Konfirmasi', style: TextStyle(color: warnaTeks)),
+        content: Text(
+          'Hapus film ${film.judul}?',
+          style: const TextStyle(color: warnaTeks),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('BATAL', style: TextStyle(color: warnaUtama)),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: warnaUtama,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              widget.onHapus(film.id);
+              _pesan(
+                'Film "${film.judul}" berhasil dihapus',
+                warna: Colors.red,
+              );
+            },
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tampil = _filterGenre.isEmpty
         ? widget.daftarFilm
-        : widget.daftarFilm
-              .where((film) => film.genre == _filterGenre)
-              .toList();
+        : widget.daftarFilm.where((f) => f.genre == _filterGenre).toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Daftar Film')),
-
       body: Column(
         children: [
+          // Chip filter genre
           SizedBox(
             height: 56,
             child: ListView(
@@ -140,7 +185,6 @@ class _FilmListPageState extends State<FilmListPage> {
                     onTap: () => _gantiFilter(''),
                   ),
                 ),
-
                 for (final genre in daftarGenre)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -157,7 +201,12 @@ class _FilmListPageState extends State<FilmListPage> {
 
           Expanded(
             child: tampil.isEmpty
-                ? const Center(child: Text('Tidak ada film untuk genre ini.'))
+                ? const Center(
+                    child: Text(
+                      'Tidak ada film untuk genre ini.',
+                      style: TextStyle(color: warnaTeks),
+                    ),
+                  )
                 : ListView.builder(
                     padding: const EdgeInsets.only(bottom: 88),
                     itemCount: tampil.length,
@@ -166,25 +215,15 @@ class _FilmListPageState extends State<FilmListPage> {
 
                       return KartuFilm(
                         film: film,
-
-                        onTap: () {
-                          _pesan('Tap: ${film.judul}');
-                        },
-
-                        onLongPress: () {
-                          _pesan('Long press: ${film.judul}');
-                        },
-
-                        onDoubleTap: () {
-                          _pesan('Double tap: ${film.judul}');
-                        },
+                        onTap: () => _bukaDetail(film),
+                        onLongPress: () => _bukaEdit(film),
+                        onDoubleTap: () => _konfirmasiHapus(film),
                       );
                     },
                   ),
           ),
         ],
       ),
-
       floatingActionButton: FloatingActionButton(
         backgroundColor: warnaUtama,
         foregroundColor: Colors.white,
