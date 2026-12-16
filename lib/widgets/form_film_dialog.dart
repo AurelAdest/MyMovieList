@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../models/film.dart';
 import '../utils/format_tanggal.dart';
@@ -75,8 +76,17 @@ class _FormFilmState extends State<FormFilm> {
   }
 
   void _kirim() {
-    if (!_formKey.currentState!.validate()) return;
-
+    if (!_formKey.currentState!.validate()) {
+      Get.snackbar(
+        'Validasi gagal',
+        'Judul wajib diisi minimal 2 karakter',
+        backgroundColor: const Color(0xFF24477F),
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(12),
+      );
+      return;
+    }
     final awal = widget.filmAwal;
     widget.onSubmit(
       Film(
