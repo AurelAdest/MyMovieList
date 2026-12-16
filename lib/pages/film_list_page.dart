@@ -165,8 +165,8 @@ class FilmListPage extends StatelessWidget {
                   Get.back();
 
                   Get.snackbar(
-                    'Berhasil',
-                    'Film "${film.judul}" ditambahkan',
+                    'Film ditambahkan',
+                    'Film "${film.judul}" berhasil ditambahkan',
                     backgroundColor: warnaUtama,
                     colorText: Colors.white,
                     snackPosition: SnackPosition.BOTTOM,
@@ -188,11 +188,12 @@ class FilmListPage extends StatelessWidget {
       c.updateFilm(hasil);
 
       Get.snackbar(
-        'Berhasil',
-        'Film "${hasil.judul}" diperbarui',
+        'Film diperbarui',
+        'Film "${hasil.judul}" berhasil diperbarui',
         backgroundColor: warnaUtama,
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(12),
       );
     }
   }
