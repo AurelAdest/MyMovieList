@@ -17,7 +17,6 @@ class Film {
     this.posterPath,
   });
 
-  // Membuat salinan film dengan perubahan pada field tertentu.
   Film copyWith({
     String? id,
     String? judul,

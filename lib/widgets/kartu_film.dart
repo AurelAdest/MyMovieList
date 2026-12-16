@@ -1,5 +1,6 @@
-import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 
 import '../models/film.dart';
@@ -30,13 +31,34 @@ class PosterFilm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = film.posterPath;
-    if (path == null) return _placeholder();
-    return Image.file(
-      File(path),
-      width: width,
-      height: height,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => _placeholder(),
+
+    if (path == null || path.isEmpty) {
+      return _placeholder();
+    }
+
+    return FutureBuilder<Uint8List>(
+      future: XFile(path).readAsBytes(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return SizedBox(
+            width: width,
+            height: height,
+            child: const Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (!snapshot.hasData) {
+          return _placeholder();
+        }
+
+        return Image.memory(
+          snapshot.data!,
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _placeholder(),
+        );
+      },
     );
   }
 }

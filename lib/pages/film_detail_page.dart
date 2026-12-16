@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import 'kamera_page.dart';
+import '../controllers/film_controller.dart';
 import '../models/film.dart';
 import '../utils/format_tanggal.dart';
 import '../widgets/chip_filter.dart';
 import '../widgets/kartu_film.dart';
+
+const Color warnaPrimary = Color(0xFF3A66B7);
+const Color warnaNavy = Color(0xFF24477F);
+const Color warnaBackground = Color(0xFFEAF0FA);
+const Color warnaCard = Color(0xFFFFFFFF);
+const Color warnaText = Color(0xFF26364D);
 
 class FilmDetailPage extends StatelessWidget {
   final Film film;
@@ -25,7 +34,7 @@ class FilmDetailPage extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           '${rating.toStringAsFixed(1)}/10',
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(fontWeight: FontWeight.bold, color: warnaText),
         ),
       ],
     );
@@ -33,83 +42,113 @@ class FilmDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Detail Film')),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PosterFilm(film: film, width: double.infinity, height: 280),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    film.judul,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF26364D),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Chip(
-                    label: Text(
-                      film.genre,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                    backgroundColor: warnaGenre(film.genre),
-                    side: BorderSide.none,
-                  ),
-                  const SizedBox(height: 8),
-                  _bintang(film.rating),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.calendar_today,
-                        size: 18,
-                        color: Color(0xFF3A66B7),
+    final c = Get.find<FilmController>();
+
+    return Obx(() {
+      final filmTerbaru = c.daftarFilm.firstWhere(
+        (item) => item.id == film.id,
+        orElse: () => film,
+      );
+
+      return Scaffold(
+        backgroundColor: warnaBackground,
+        appBar: AppBar(
+          title: const Text('Detail Film'),
+          backgroundColor: warnaNavy,
+          foregroundColor: Colors.white,
+        ),
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PosterFilm(
+                film: filmTerbaru,
+                width: double.infinity,
+                height: 280,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      filmTerbaru.judul,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: warnaText,
                       ),
-                      const SizedBox(width: 8),
-                      Text(formatTanggal(film.tglTonton)),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Catatan',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF26364D),
+                    ),
+                    const SizedBox(height: 8),
+                    Chip(
+                      label: Text(
+                        filmTerbaru.genre,
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                      backgroundColor: warnaGenre(filmTerbaru.genre),
+                      side: BorderSide.none,
+                    ),
+                    const SizedBox(height: 8),
+                    _bintang(filmTerbaru.rating),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today,
+                          size: 18,
+                          color: warnaPrimary,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          formatTanggal(filmTerbaru.tglTonton),
+                          style: const TextStyle(color: warnaText),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Card(
+                        color: warnaCard,
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Catatan',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: warnaText,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              film.catatan.isEmpty
-                                  ? 'Tidak ada catatan.'
-                                  : film.catatan,
-                            ),
-                          ],
+                              const SizedBox(height: 8),
+                              Text(
+                                filmTerbaru.catatan.isEmpty
+                                    ? 'Tidak ada catatan.'
+                                    : filmTerbaru.catatan,
+                                style: const TextStyle(color: warnaText),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    );
+        floatingActionButton: FloatingActionButton(
+          tooltip: 'Ambil foto poster',
+          backgroundColor: warnaPrimary,
+          foregroundColor: Colors.white,
+          onPressed: () => Get.to(() => KameraFilmPage(filmId: filmTerbaru.id)),
+          child: const Icon(Icons.camera_alt),
+        ),
+      );
+    });
   }
 }
