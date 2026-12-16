@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../models/film.dart';
 import '../widgets/form_film_dialog.dart';
@@ -17,10 +18,8 @@ class FilmEditPage extends StatelessWidget {
         child: FormFilm(
           filmAwal: film,
           labelSubmit: 'PERBARUI',
-          onBatal: () => Navigator.pop(context),
-          onSubmit: (hasil) {
-            Navigator.pop(context, hasil);
-          },
+          onBatal: () => Get.back(),
+          onSubmit: (hasil) => Get.back(result: hasil),
         ),
       ),
     );
