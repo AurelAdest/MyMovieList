@@ -1,3 +1,4 @@
+// Model data Film: judul, genre, rating, tanggal tonton, catatan, poster.
 class Film {
   final String id;
   final String judul;

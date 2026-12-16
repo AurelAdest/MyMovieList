@@ -1,3 +1,5 @@
+// Widget reusable: form film (Judul, Catatan, Genre, Rating, Tanggal).
+// Dipakai bersama oleh Dialog Tambah dan halaman Edit agar tidak duplikat kode.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

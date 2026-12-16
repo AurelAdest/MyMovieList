@@ -1,3 +1,4 @@
+// Fungsi statistik: rata-rata rating, genre terbanyak, filter favorit.
 import '../models/film.dart';
 
 double hitungRataRating(List<Film> daftar) {

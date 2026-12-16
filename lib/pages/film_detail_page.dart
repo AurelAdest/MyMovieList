@@ -1,3 +1,4 @@
+// Halaman Detail film: poster, genre, rating bintang, tanggal, catatan.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

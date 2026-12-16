@@ -1,3 +1,4 @@
+// Tab Beranda: header gradient, kartu statistik, 3 film terbaru.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

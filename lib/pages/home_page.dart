@@ -1,3 +1,4 @@
+// Halaman utama: Bottom Navigation 3 tab dengan IndexedStack.
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

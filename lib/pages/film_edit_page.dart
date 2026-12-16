@@ -1,3 +1,5 @@
+// Halaman Edit film: form pre-filled, tombol BATAL dan PERBARUI.
+// Hasil edit dikirim balik ke halaman sebelumnya lewat Get.back(result: ...).
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

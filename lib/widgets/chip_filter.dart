@@ -1,3 +1,4 @@
+// Widget reusable: chip filter genre dan warna per genre.
 import 'package:flutter/material.dart';
 
 Color warnaGenre(String genre) {

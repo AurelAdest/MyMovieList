@@ -1,3 +1,4 @@
+// Halaman kamera: preview, switch kamera, capture, dan pakai foto sebagai poster.
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';

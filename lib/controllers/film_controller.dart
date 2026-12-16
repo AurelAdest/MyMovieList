@@ -1,3 +1,4 @@
+// Controller GetX: sumber data film (CRUD, filter genre, profil).
 import 'package:get/get.dart';
 
 import '../models/film.dart';
