@@ -1,11 +1,11 @@
 class Film {
-  String id;
-  String judul;
-  String genre; // Action, Drama, Comedy, Horror, Sci-Fi
-  double rating; // 0.0 - 10.0
-  DateTime tglTonton;
-  String catatan;
-  String? posterPath;
+  final String id;
+  final String judul;
+  final String genre;
+  final double rating;
+  final DateTime tglTonton;
+  final String catatan;
+  final String? posterPath;
 
   Film({
     required this.id,
@@ -16,4 +16,25 @@ class Film {
     required this.catatan,
     this.posterPath,
   });
+
+  // Membuat salinan film dengan perubahan pada field tertentu.
+  Film copyWith({
+    String? id,
+    String? judul,
+    String? genre,
+    double? rating,
+    DateTime? tglTonton,
+    String? catatan,
+    String? posterPath,
+  }) {
+    return Film(
+      id: id ?? this.id,
+      judul: judul ?? this.judul,
+      genre: genre ?? this.genre,
+      rating: rating ?? this.rating,
+      tglTonton: tglTonton ?? this.tglTonton,
+      catatan: catatan ?? this.catatan,
+      posterPath: posterPath ?? this.posterPath,
+    );
+  }
 }

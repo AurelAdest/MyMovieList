@@ -1,24 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-import 'film_detail_page.dart';
-import '../models/film.dart';
+import '../controllers/film_controller.dart';
 import '../utils/statistik.dart';
 import '../widgets/kartu_film.dart';
+import 'film_detail_page.dart';
 
 class BerandaPage extends StatelessWidget {
-  final List<Film> daftarFilm;
-
-  const BerandaPage({super.key, required this.daftarFilm});
-
-  List<Film> _filmTerbaru() {
-    final urut = List<Film>.from(daftarFilm);
-    urut.sort((a, b) => b.tglTonton.compareTo(a.tglTonton));
-    return urut.take(3).toList();
-  }
+  const BerandaPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final terbaru = _filmTerbaru();
+    final c = Get.find<FilmController>();
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -31,23 +24,23 @@ class BerandaPage extends StatelessWidget {
                 Container(
                   height: 240,
                   width: double.infinity,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [Color(0xFF3A66B7), Color(0xFF3A66B7)],
                     ),
-                    borderRadius: const BorderRadius.vertical(
+                    borderRadius: BorderRadius.vertical(
                       bottom: Radius.circular(28),
                     ),
                   ),
-                  child: const SafeArea(
+                  child: SafeArea(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'MyMovieList',
                             style: TextStyle(
                               color: Colors.white70,
@@ -55,17 +48,21 @@ class BerandaPage extends StatelessWidget {
                               letterSpacing: 1.2,
                             ),
                           ),
-                          SizedBox(height: 8),
-                          Text(
-                            'Halo, Movie Lover!',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
+                          const SizedBox(height: 8),
+                          Obx(
+                            () => Text(
+                              'Halo, ${c.namaPengguna.value}!',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                          SizedBox(height: 4),
-                          Text(
+                          const SizedBox(height: 4),
+                          const Text(
                             'Catat film yang sudah dan mau kamu tonton.',
                             style: TextStyle(color: Colors.white70),
                           ),
@@ -74,49 +71,68 @@ class BerandaPage extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 Positioned(
                   left: 16,
                   right: 16,
                   bottom: -50,
-                  child: _kartuStatistik(),
+                  child: _kartuStatistik(c),
                 ),
               ],
             ),
+
             const SizedBox(height: 70),
+
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 'Film Terbaru',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF26364D),
+                ),
               ),
             ),
+
             const SizedBox(height: 12),
+
             SizedBox(
               height: 190,
-              child: terbaru.isEmpty
-                  ? const Center(child: Text('Belum ada film.'))
-                  : ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: terbaru.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(width: 12),
-                      itemBuilder: (context, index) {
-                        final film = terbaru[index];
-                        return KartuFilmMini(
-                          film: film,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => FilmDetailPage(film: film),
-                              ),
-                            );
-                          },
-                        );
-                      },
+              child: Obx(() {
+                final terbaru = c.filmTerbaru;
+
+                if (terbaru.isEmpty) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        'Belum ada film. Tambahkan lewat tab Daftar Film.',
+                        textAlign: TextAlign.center,
+                      ),
                     ),
+                  );
+                }
+
+                return ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: terbaru.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) {
+                    final film = terbaru[index];
+
+                    return KartuFilmMini(
+                      film: film,
+                      onTap: () {
+                        Get.to(() => FilmDetailPage(film: film));
+                      },
+                    );
+                  },
+                );
+              }),
             ),
+
             const SizedBox(height: 24),
           ],
         ),
@@ -124,39 +140,43 @@ class BerandaPage extends StatelessWidget {
     );
   }
 
-  Widget _kartuStatistik() {
-    return Card(
-      elevation: 6,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: _Metrik(
-                ikon: Icons.movie,
-                nilai: '${daftarFilm.length}',
-                label: 'Total Film',
+  Widget _kartuStatistik(FilmController c) {
+    return Obx(() {
+      final data = c.daftarFilm.toList();
+
+      return Card(
+        elevation: 6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: _Metrik(
+                  ikon: Icons.movie,
+                  nilai: '${data.length}',
+                  label: 'Total Film',
+                ),
               ),
-            ),
-            Expanded(
-              child: _Metrik(
-                ikon: Icons.star,
-                nilai: hitungRataRating(daftarFilm).toStringAsFixed(2),
-                label: 'Rata Rating',
+              Expanded(
+                child: _Metrik(
+                  ikon: Icons.star,
+                  nilai: hitungRataRating(data).toStringAsFixed(2),
+                  label: 'Rata Rating',
+                ),
               ),
-            ),
-            Expanded(
-              child: _Metrik(
-                ikon: Icons.category,
-                nilai: genreTerbanyak(daftarFilm),
-                label: 'Genre Top',
+              Expanded(
+                child: _Metrik(
+                  ikon: Icons.category,
+                  nilai: genreTerbanyak(data),
+                  label: 'Genre Top',
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 }
 
@@ -172,13 +192,17 @@ class _Metrik extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(ikon, color: const Color.fromARGB(255, 58, 102, 183)),
+        Icon(ikon, color: const Color(0xFF3A66B7)),
         const SizedBox(height: 4),
         Text(
           nilai,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF26364D),
+          ),
         ),
         Text(
           label,

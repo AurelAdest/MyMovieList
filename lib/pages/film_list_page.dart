@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../controllers/film_controller.dart';
 import '../models/film.dart';
 import '../widgets/chip_filter.dart';
 import '../widgets/form_film_dialog.dart';
@@ -7,50 +9,116 @@ import '../widgets/kartu_film.dart';
 import 'film_detail_page.dart';
 import 'film_edit_page.dart';
 
-class FilmListPage extends StatefulWidget {
-  final List<Film> daftarFilm;
-  final ValueChanged<Film> onTambah;
-  final ValueChanged<Film> onUbah;
-  final ValueChanged<String> onHapus;
+class FilmListPage extends StatelessWidget {
+  const FilmListPage({super.key});
 
-  const FilmListPage({
-    super.key,
-    required this.daftarFilm,
-    required this.onTambah,
-    required this.onUbah,
-    required this.onHapus,
-  });
-
-  @override
-  State<FilmListPage> createState() => _FilmListPageState();
-}
-
-class _FilmListPageState extends State<FilmListPage> {
   static const Color warnaUtama = Color(0xFF3A66B7);
   static const Color warnaTeks = Color(0xFF26364D);
 
-  String _filterGenre = '';
+  @override
+  Widget build(BuildContext context) {
+    final c = Get.find<FilmController>();
 
-  void _pesan(String teks, {Color? warna}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(teks),
-          backgroundColor: warna ?? warnaUtama,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Daftar Film')),
+
+      body: Column(
+        children: [
+          SizedBox(
+            height: 56,
+            child: Obx(
+              () => ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                children: [
+                  _chip(
+                    ChipFilter(
+                      label: 'Semua',
+                      aktif: c.filterGenre.value.isEmpty,
+                      warna: warnaUtama,
+                      onTap: () => c.gantiFilter(''),
+                    ),
+                  ),
+
+                  for (final genre in daftarGenre)
+                    _chip(
+                      ChipFilter(
+                        label: genre,
+                        aktif: c.filterGenre.value == genre,
+                        warna: warnaGenre(genre),
+                        onTap: () => c.gantiFilter(genre),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+
+          Expanded(
+            child: Obx(() {
+              final daftar = c.filmTerfilter;
+
+              if (daftar.isEmpty) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text(
+                      'Belum ada film.\nTekan tombol + untuk menambah.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: warnaTeks),
+                    ),
+                  ),
+                );
+              }
+
+              return ListView.builder(
+                padding: const EdgeInsets.only(bottom: 88),
+                itemCount: daftar.length,
+                itemBuilder: (context, index) {
+                  final film = daftar[index];
+
+                  return KartuFilm(
+                    film: film,
+
+                    onTap: () {
+                      Get.to(() => FilmDetailPage(film: film));
+                    },
+
+                    onLongPress: () {
+                      _editFilm(c, film);
+                    },
+
+                    onDoubleTap: () {
+                      _konfirmasiHapus(c, film);
+                    },
+                  );
+                },
+              );
+            }),
+          ),
+        ],
+      ),
+
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: warnaUtama,
+        foregroundColor: Colors.white,
+        onPressed: () => _tanyaTambah(context),
+        child: const Icon(Icons.add),
+      ),
+    );
   }
 
-  void _gantiFilter(String genre) {
-    setState(() {
-      _filterGenre = (_filterGenre == genre) ? '' : genre;
-    });
+  Widget _chip(Widget chip) {
+    return Padding(padding: const EdgeInsets.only(right: 8), child: chip);
   }
 
-  void _tanyaTambah() {
-    ScaffoldMessenger.of(context)
+  void _tanyaTambah(BuildContext context) {
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
@@ -67,9 +135,11 @@ class _FilmListPageState extends State<FilmListPage> {
   }
 
   void _bukaDialogTambah() {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => Dialog(
+    final c = Get.find<FilmController>();
+
+    Get.dialog(
+      Dialog(
+        backgroundColor: Colors.white,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -84,16 +154,23 @@ class _FilmListPageState extends State<FilmListPage> {
                   color: warnaUtama,
                 ),
               ),
+
               const SizedBox(height: 16),
+
               FormFilm(
                 labelSubmit: 'SIMPAN',
-                onBatal: () => Navigator.pop(dialogContext),
+                onBatal: () => Get.back(),
                 onSubmit: (film) {
-                  Navigator.pop(dialogContext);
-                  widget.onTambah(film);
-                  _pesan(
-                    'Film "${film.judul}" berhasil ditambahkan',
-                    warna: Colors.green,
+                  c.tambahFilm(film);
+                  Get.back();
+
+                  Get.snackbar(
+                    'Berhasil',
+                    'Film "${film.judul}" ditambahkan',
+                    backgroundColor: Colors.green,
+                    colorText: Colors.white,
+                    snackPosition: SnackPosition.BOTTOM,
+                    margin: const EdgeInsets.all(12),
                   );
                 },
               ),
@@ -104,30 +181,25 @@ class _FilmListPageState extends State<FilmListPage> {
     );
   }
 
-  void _bukaDetail(Film film) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => FilmDetailPage(film: film)),
-    );
+  Future<void> _editFilm(FilmController c, Film film) async {
+    final hasil = await Get.to<Film>(() => FilmEditPage(film: film));
+
+    if (hasil != null) {
+      c.updateFilm(hasil);
+
+      Get.snackbar(
+        'Berhasil',
+        'Film "${hasil.judul}" diperbarui',
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 
-  Future<void> _bukaEdit(Film film) async {
-    final hasil = await Navigator.push<Film>(
-      context,
-      MaterialPageRoute(builder: (_) => FilmEditPage(film: film)),
-    );
-
-    if (hasil == null || !mounted) return;
-
-    widget.onUbah(hasil);
-
-    _pesan('Film "${hasil.judul}" berhasil diperbarui', warna: warnaUtama);
-  }
-
-  void _konfirmasiHapus(Film film) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
+  void _konfirmasiHapus(FilmController c, Film film) {
+    Get.dialog(
+      AlertDialog(
         backgroundColor: Colors.white,
         title: const Text('Konfirmasi', style: TextStyle(color: warnaTeks)),
         content: Text(
@@ -136,99 +208,31 @@ class _FilmListPageState extends State<FilmListPage> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
+            onPressed: () => Get.back(),
             child: const Text('BATAL', style: TextStyle(color: warnaUtama)),
           ),
+
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: warnaUtama,
               foregroundColor: Colors.white,
             ),
             onPressed: () {
-              Navigator.pop(dialogContext);
-              widget.onHapus(film.id);
-              _pesan(
-                'Film "${film.judul}" berhasil dihapus',
-                warna: Colors.red,
+              c.hapusFilm(film.id);
+              Get.back();
+
+              Get.snackbar(
+                'Film dihapus',
+                '"${film.judul}" berhasil dihapus',
+                backgroundColor: Colors.red,
+                colorText: Colors.white,
+                snackPosition: SnackPosition.BOTTOM,
+                margin: const EdgeInsets.all(12),
               );
             },
             child: const Text('OK'),
           ),
         ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tampil = _filterGenre.isEmpty
-        ? widget.daftarFilm
-        : widget.daftarFilm.where((f) => f.genre == _filterGenre).toList();
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Film')),
-      body: Column(
-        children: [
-          // Chip filter genre
-          SizedBox(
-            height: 56,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChipFilter(
-                    label: 'Semua',
-                    aktif: _filterGenre.isEmpty,
-                    warna: warnaUtama,
-                    onTap: () => _gantiFilter(''),
-                  ),
-                ),
-                for (final genre in daftarGenre)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChipFilter(
-                      label: genre,
-                      aktif: _filterGenre == genre,
-                      warna: warnaGenre(genre),
-                      onTap: () => _gantiFilter(genre),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-
-          Expanded(
-            child: tampil.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Tidak ada film untuk genre ini.',
-                      style: TextStyle(color: warnaTeks),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 88),
-                    itemCount: tampil.length,
-                    itemBuilder: (context, index) {
-                      final film = tampil[index];
-
-                      return KartuFilm(
-                        film: film,
-                        onTap: () => _bukaDetail(film),
-                        onLongPress: () => _bukaEdit(film),
-                        onDoubleTap: () => _konfirmasiHapus(film),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: warnaUtama,
-        foregroundColor: Colors.white,
-        onPressed: _tanyaTambah,
-        child: const Icon(Icons.add),
       ),
     );
   }

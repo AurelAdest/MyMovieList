@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../controllers/film_controller.dart';
 
 class ProfilPage extends StatefulWidget {
   const ProfilPage({super.key});
@@ -8,13 +11,22 @@ class ProfilPage extends StatefulWidget {
 }
 
 class _ProfilPageState extends State<ProfilPage> {
-  // Warna utama MyMovieList
   static const Color warnaUtama = Color(0xFF3A66B7);
 
   final _namaCtrl = TextEditingController();
   final _nimCtrl = TextEditingController();
   final _kelasCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    final c = Get.find<FilmController>();
+    _namaCtrl.text = c.namaPengguna.value == 'Movie Lover'
+        ? ''
+        : c.namaPengguna.value;
+  }
 
   @override
   void dispose() {
@@ -26,25 +38,30 @@ class _ProfilPageState extends State<ProfilPage> {
   }
 
   void _simpan() {
-    final semuaTerisi =
-        _namaCtrl.text.trim().isNotEmpty &&
-        _nimCtrl.text.trim().isNotEmpty &&
-        _kelasCtrl.text.trim().isNotEmpty &&
-        _emailCtrl.text.trim().isNotEmpty;
+    final nama = _namaCtrl.text.trim();
+    final nim = _nimCtrl.text.trim();
+    final kelas = _kelasCtrl.text.trim();
+    final email = _emailCtrl.text.trim();
 
-    final pesan = semuaTerisi
-        ? 'Profil ${_namaCtrl.text.trim()} tersimpan'
-        : 'Isi semua kolom terlebih dahulu';
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(pesan),
+    if (nama.isEmpty || nim.isEmpty || kelas.isEmpty || email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Isi semua kolom terlebih dahulu'),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: warnaUtama,
         ),
       );
+      return;
+    }
+
+    Get.find<FilmController>().simpanProfil(nama);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Profil $nama tersimpan'),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: warnaUtama,
+      ),
+    );
   }
 
   Widget _field(
@@ -90,6 +107,7 @@ class _ProfilPageState extends State<ProfilPage> {
         backgroundColor: warnaUtama,
         foregroundColor: Colors.white,
       ),
+
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

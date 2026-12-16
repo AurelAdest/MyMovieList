@@ -18,7 +18,9 @@ class FilmEditPage extends StatelessWidget {
           filmAwal: film,
           labelSubmit: 'PERBARUI',
           onBatal: () => Navigator.pop(context),
-          onSubmit: (hasil) => Navigator.pop(context, hasil),
+          onSubmit: (hasil) {
+            Navigator.pop(context, hasil);
+          },
         ),
       ),
     );
