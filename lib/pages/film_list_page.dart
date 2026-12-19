@@ -1,10 +1,13 @@
-// Tab Daftar Film: chip filter, daftar film, FAB tambah, edit, hapus.
+// Tab Daftar Film: pencarian, chip filter genre, chip urutan, daftar film, dan FAB.
+// Interaksi item: tap = detail, long press = edit, double tap = hapus.
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/film_controller.dart';
 import '../models/film.dart';
 import '../widgets/chip_filter.dart';
+import '../widgets/empty_state.dart';
 import '../widgets/form_film_dialog.dart';
 import '../widgets/kartu_film.dart';
 import 'film_detail_page.dart';
@@ -22,87 +25,145 @@ class FilmListPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Daftar Film')),
-
-      body: Column(
+      body: Stack(
         children: [
-          SizedBox(
-            height: 56,
-            child: Obx(
-              () => ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                child: TextField(
+                  onChanged: c.setKataCari,
+                  decoration: InputDecoration(
+                    hintText: 'Cari judul film...',
+                    prefixIcon: const Icon(Icons.search),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
                 ),
-                children: [
-                  _chip(
-                    ChipFilter(
-                      label: 'Semua',
-                      aktif: c.filterGenre.value.isEmpty,
-                      warna: warnaUtama,
-                      onTap: () => c.gantiFilter(''),
-                    ),
-                  ),
-
-                  for (final genre in daftarGenre)
-                    _chip(
-                      ChipFilter(
-                        label: genre,
-                        aktif: c.filterGenre.value == genre,
-                        warna: warnaGenre(genre),
-                        onTap: () => c.gantiFilter(genre),
-                      ),
-                    ),
-                ],
               ),
-            ),
-          ),
 
-          Expanded(
-            child: Obx(() {
-              final daftar = c.filmTerfilter;
-
-              if (daftar.isEmpty) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      'Belum ada film.\nTekan tombol + untuk menambah.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: warnaTeks),
+              SizedBox(
+                height: 56,
+                child: Obx(
+                  () => ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
                     ),
+                    children: [
+                      _chip(
+                        ChipFilter(
+                          label: 'Semua',
+                          aktif: c.filterGenre.value.isEmpty,
+                          warna: warnaUtama,
+                          onTap: () => c.gantiFilter(''),
+                        ),
+                      ),
+                      for (final genre in daftarGenre)
+                        _chip(
+                          ChipFilter(
+                            label: genre,
+                            aktif: c.filterGenre.value == genre,
+                            warna: warnaGenre(genre),
+                            onTap: () => c.gantiFilter(genre),
+                          ),
+                        ),
+                    ],
                   ),
-                );
-              }
+                ),
+              ),
 
-              return ListView.builder(
-                padding: const EdgeInsets.only(bottom: 88),
-                itemCount: daftar.length,
-                itemBuilder: (context, index) {
-                  final film = daftar[index];
+              SizedBox(
+                height: 48,
+                child: Obx(
+                  () => ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    children: [
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.only(right: 8),
+                          child: Text(
+                            'Urutkan:',
+                            style: TextStyle(color: warnaTeks),
+                          ),
+                        ),
+                      ),
+                      _chipUrut(c, 'rating', 'Rating'),
+                      _chipUrut(c, 'tanggal', 'Tanggal'),
+                      _chipUrut(c, 'judul', 'Judul'),
+                    ],
+                  ),
+                ),
+              ),
 
-                  return KartuFilm(
-                    film: film,
+              Expanded(
+                child: Obx(() {
+                  final daftar = c.filmTerfilter;
 
-                    onTap: () {
-                      Get.to(() => FilmDetailPage(film: film));
-                    },
+                  if (daftar.isEmpty) {
+                    final adaFilm = c.daftarFilm.isNotEmpty;
+                    return EmptyState(
+                      ikon: adaFilm ? Icons.search_off : Icons.movie_filter,
+                      judul: adaFilm
+                          ? 'Film tidak ditemukan'
+                          : 'Belum ada film',
+                      pesan: adaFilm
+                          ? 'Coba ubah kata pencarian atau filter genre.'
+                          : 'Tekan tombol + untuk menambah film pertamamu.',
+                    );
+                  }
 
-                    onLongPress: () {
-                      _editFilm(c, film);
-                    },
+                  return ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 88),
+                    itemCount: daftar.length,
+                    itemBuilder: (context, index) {
+                      final film = daftar[index];
+                      final tag = 'poster-list-${film.id}';
 
-                    onDoubleTap: () {
-                      _konfirmasiHapus(c, film);
+                      return KartuFilm(
+                        film: film,
+                        heroTag: tag,
+                        onTap: () {
+                          Get.to(
+                            () => FilmDetailPage(film: film, heroTag: tag),
+                          );
+                        },
+                        onLongPress: () {
+                          _editFilm(c, film);
+                        },
+                        onDoubleTap: () {
+                          _konfirmasiHapus(c, film);
+                        },
+                      );
                     },
                   );
-                },
-              );
-            }),
+                }),
+              ),
+            ],
+          ),
+
+          Positioned.fill(
+            child: Obx(
+              () => c.isLoading.value
+                  ? Container(
+                      color: Colors.black26,
+                      child: const Center(child: CircularProgressIndicator()),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ),
         ],
       ),
-
       floatingActionButton: FloatingActionButton(
         backgroundColor: warnaUtama,
         foregroundColor: Colors.white,
@@ -114,6 +175,20 @@ class FilmListPage extends StatelessWidget {
 
   Widget _chip(Widget chip) {
     return Padding(padding: const EdgeInsets.only(right: 8), child: chip);
+  }
+
+  Widget _chipUrut(FilmController c, String kunci, String nama) {
+    final aktif = c.urutKunci.value == kunci;
+    final panah = c.urutNaik.value ? '↑' : '↓';
+
+    return _chip(
+      ChipFilter(
+        label: aktif ? '$nama $panah' : nama,
+        aktif: aktif,
+        warna: warnaUtama,
+        onTap: () => c.gantiUrut(kunci),
+      ),
+    );
   }
 
   void _tanyaTambah(BuildContext context) {
@@ -155,15 +230,13 @@ class FilmListPage extends StatelessWidget {
                   color: warnaUtama,
                 ),
               ),
-
               const SizedBox(height: 16),
-
               FormFilm(
                 labelSubmit: 'SIMPAN',
                 onBatal: () => Get.back(),
-                onSubmit: (film) {
-                  c.tambahFilm(film);
+                onSubmit: (film) async {
                   Get.back();
+                  await c.tambahFilm(film);
 
                   Get.snackbar(
                     'Film ditambahkan',
@@ -186,7 +259,7 @@ class FilmListPage extends StatelessWidget {
     final hasil = await Get.to<Film>(() => FilmEditPage(film: film));
 
     if (hasil != null) {
-      c.updateFilm(hasil);
+      await c.updateFilm(hasil);
 
       Get.snackbar(
         'Film diperbarui',
@@ -213,7 +286,6 @@ class FilmListPage extends StatelessWidget {
             onPressed: () => Get.back(),
             child: const Text('BATAL', style: TextStyle(color: warnaUtama)),
           ),
-
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: warnaUtama,

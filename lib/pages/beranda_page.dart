@@ -122,11 +122,13 @@ class BerandaPage extends StatelessWidget {
                   separatorBuilder: (_, _) => const SizedBox(width: 12),
                   itemBuilder: (context, index) {
                     final film = terbaru[index];
+                    final tag = 'poster-mini-${film.id}';
 
                     return KartuFilmMini(
                       film: film,
+                      heroTag: tag,
                       onTap: () {
-                        Get.to(() => FilmDetailPage(film: film));
+                        Get.to(() => FilmDetailPage(film: film, heroTag: tag));
                       },
                     );
                   },

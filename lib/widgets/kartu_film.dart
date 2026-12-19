@@ -12,12 +12,14 @@ class PosterFilm extends StatelessWidget {
   final Film film;
   final double width;
   final double height;
+  final String? heroTag;
 
   const PosterFilm({
     super.key,
     required this.film,
     required this.width,
     required this.height,
+    this.heroTag,
   });
 
   Widget _placeholder() {
@@ -31,6 +33,13 @@ class PosterFilm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isi = _bangunPoster();
+    final tag = heroTag;
+
+    return tag == null ? isi : Hero(tag: tag, child: isi);
+  }
+
+  Widget _bangunPoster() {
     final path = film.posterPath;
 
     if (path == null || path.isEmpty) {
@@ -69,6 +78,7 @@ class KartuFilm extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback onDoubleTap;
+  final String heroTag;
 
   const KartuFilm({
     super.key,
@@ -76,6 +86,7 @@ class KartuFilm extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     required this.onDoubleTap,
+    required this.heroTag,
   });
 
   @override
@@ -93,7 +104,12 @@ class KartuFilm extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: PosterFilm(film: film, width: 64, height: 90),
+                child: PosterFilm(
+                  film: film,
+                  width: 64,
+                  height: 90,
+                  heroTag: heroTag,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -143,8 +159,14 @@ class KartuFilm extends StatelessWidget {
 class KartuFilmMini extends StatelessWidget {
   final Film film;
   final VoidCallback onTap;
+  final String heroTag;
 
-  const KartuFilmMini({super.key, required this.film, required this.onTap});
+  const KartuFilmMini({
+    super.key,
+    required this.film,
+    required this.onTap,
+    required this.heroTag,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +185,7 @@ class KartuFilmMini extends StatelessWidget {
                   film: film,
                   width: double.infinity,
                   height: double.infinity,
+                  heroTag: heroTag,
                 ),
               ),
               Padding(

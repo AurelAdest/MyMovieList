@@ -3,14 +3,11 @@ import '../models/film.dart';
 
 double hitungRataRating(List<Film> daftar) {
   if (daftar.isEmpty) return 0.0;
-
   double total = 0.0;
   for (final film in daftar) {
     total += film.rating;
   }
-
   final rata = total / daftar.length;
-
   return (rata * 100).round() / 100;
 }
 

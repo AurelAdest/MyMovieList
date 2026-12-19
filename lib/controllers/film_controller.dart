@@ -9,92 +9,77 @@ class FilmController extends GetxController {
   final filterGenre = ''.obs;
   final namaPengguna = 'Movie Lover'.obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-
-    daftarFilm.addAll([
-      Film(
-        id: '1',
-        judul: 'Interstellar',
-        genre: 'Sci-Fi',
-        rating: 9.0,
-        tglTonton: DateTime(2026, 11, 20),
-        catatan: 'Visualnya luar biasa.',
-      ),
-      Film(
-        id: '2',
-        judul: 'The Conjuring',
-        genre: 'Horror',
-        rating: 7.5,
-        tglTonton: DateTime(2026, 11, 28),
-        catatan: 'Seram tapi seru.',
-      ),
-      Film(
-        id: '3',
-        judul: 'Mad Max: Fury Road',
-        genre: 'Action',
-        rating: 8.5,
-        tglTonton: DateTime(2026, 12, 2),
-        catatan: 'Aksinya nonstop.',
-      ),
-      Film(
-        id: '4',
-        judul: 'Parasite',
-        genre: 'Drama',
-        rating: 9.5,
-        tglTonton: DateTime(2026, 12, 8),
-        catatan: 'Ceritanya sangat kuat.',
-      ),
-      Film(
-        id: '5',
-        judul: 'Superbad',
-        genre: 'Comedy',
-        rating: 7.0,
-        tglTonton: DateTime(2026, 12, 12),
-        catatan: 'Lucu, cocok buat santai.',
-      ),
-    ]);
-  }
+  final kataCari = ''.obs;
+  final urutKunci = ''.obs;
+  final urutNaik = false.obs;
+  final isLoading = false.obs;
 
   List<Film> get filmTerfilter {
-    final semua = daftarFilm.toList();
+    var hasil = daftarFilm.toList();
+
     final genre = filterGenre.value;
+    if (genre.isNotEmpty) {
+      hasil = hasil.where((f) => f.genre == genre).toList();
+    }
 
-    if (genre.isEmpty) return semua;
+    final kata = kataCari.value.trim().toLowerCase();
+    if (kata.isNotEmpty) {
+      hasil = hasil.where((f) => f.judul.toLowerCase().contains(kata)).toList();
+    }
 
-    return semua.where((film) => film.genre == genre).toList();
+    final kunci = urutKunci.value;
+    final naik = urutNaik.value;
+
+    if (kunci.isNotEmpty) {
+      hasil.sort((a, b) {
+        final banding = switch (kunci) {
+          'rating' => a.rating.compareTo(b.rating),
+          'tanggal' => a.tglTonton.compareTo(b.tglTonton),
+          _ => a.judul.toLowerCase().compareTo(b.judul.toLowerCase()),
+        };
+
+        return naik ? banding : -banding;
+      });
+    }
+
+    return hasil;
   }
 
   List<Film> get filmTerbaru {
     final urut = daftarFilm.toList();
-
     urut.sort((a, b) {
       final banding = b.tglTonton.compareTo(a.tglTonton);
-
       return banding != 0 ? banding : b.id.compareTo(a.id);
     });
-
     return urut.take(3).toList();
   }
 
   Film? cariFilm(String id) {
     final indeks = daftarFilm.indexWhere((film) => film.id == id);
-
     if (indeks < 0) return null;
-
     return daftarFilm[indeks];
   }
 
-  void tambahFilm(Film film) {
-    daftarFilm.add(film);
+  Future<void> tambahFilm(Film film) async {
+    await _denganLoading(() => daftarFilm.add(film));
   }
 
-  void updateFilm(Film film) {
-    final indeks = daftarFilm.indexWhere((f) => f.id == film.id);
+  Future<void> updateFilm(Film film) async {
+    await _denganLoading(() {
+      final indeks = daftarFilm.indexWhere((f) => f.id == film.id);
+      if (indeks >= 0) {
+        daftarFilm[indeks] = film;
+      }
+    });
+  }
 
-    if (indeks >= 0) {
-      daftarFilm[indeks] = film;
+  Future<void> _denganLoading(void Function() aksi) async {
+    isLoading.value = true;
+    try {
+      await Future.delayed(const Duration(milliseconds: 600));
+      aksi();
+    } finally {
+      isLoading.value = false;
     }
   }
 
@@ -116,5 +101,21 @@ class FilmController extends GetxController {
 
   void simpanProfil(String nama) {
     namaPengguna.value = nama;
+  }
+
+  void setKataCari(String kata) {
+    kataCari.value = kata;
+  }
+
+  void gantiUrut(String kunci) {
+    if (urutKunci.value != kunci) {
+      urutKunci.value = kunci;
+      urutNaik.value = false;
+    } else if (!urutNaik.value) {
+      urutNaik.value = true;
+    } else {
+      urutKunci.value = '';
+      urutNaik.value = false;
+    }
   }
 }

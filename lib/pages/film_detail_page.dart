@@ -17,8 +17,9 @@ const Color warnaText = Color(0xFF26364D);
 
 class FilmDetailPage extends StatelessWidget {
   final Film film;
+  final String? heroTag;
 
-  const FilmDetailPage({super.key, required this.film});
+  const FilmDetailPage({super.key, required this.film, this.heroTag});
 
   Widget _bintang(double rating) {
     final nilai = rating / 2;
@@ -66,6 +67,7 @@ class FilmDetailPage extends StatelessWidget {
                 film: filmTerbaru,
                 width: double.infinity,
                 height: 280,
+                heroTag: heroTag,
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
