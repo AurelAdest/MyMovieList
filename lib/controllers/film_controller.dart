@@ -1,6 +1,12 @@
 // Controller GetX: sumber data film (CRUD, filter genre, profil).
-import 'package:get/get.dart';
+import 'dart:convert';
 
+import 'package:cross_file/cross_file.dart';
+import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../helpers/db_helper.dart';
 import '../models/film.dart';
 
 class FilmController extends GetxController {
@@ -47,52 +53,95 @@ class FilmController extends GetxController {
 
   List<Film> get filmTerbaru {
     final urut = daftarFilm.toList();
+
     urut.sort((a, b) {
       final banding = b.tglTonton.compareTo(a.tglTonton);
       return banding != 0 ? banding : b.id.compareTo(a.id);
     });
+
     return urut.take(3).toList();
   }
 
   Film? cariFilm(String id) {
     final indeks = daftarFilm.indexWhere((film) => film.id == id);
+
     if (indeks < 0) return null;
     return daftarFilm[indeks];
   }
 
-  Future<void> tambahFilm(Film film) async {
-    await _denganLoading(() => daftarFilm.add(film));
+  // Membaca data film dari SQLite saat controller dibuat.
+  @override
+  void onInit() {
+    super.onInit();
+    muat();
   }
 
-  Future<void> updateFilm(Film film) async {
-    await _denganLoading(() {
-      final indeks = daftarFilm.indexWhere((f) => f.id == film.id);
-      if (indeks >= 0) {
-        daftarFilm[indeks] = film;
-      }
+  Future<void> muat() async {
+    try {
+      final data = await DbHelper.readItem();
+      daftarFilm.assignAll(data.map(Film.fromMap));
+    } catch (e) {
+      debugPrint('Gagal membaca database: $e');
+    }
+  }
+
+  // Menambahkan film ke SQLite.
+  Future<void> tambahFilm(Film film) async {
+    await _denganLoading(() async {
+      await DbHelper.addItem(film.toMap());
+      await muat();
     });
   }
 
-  Future<void> _denganLoading(void Function() aksi) async {
+  // Memperbarui film berdasarkan ID.
+  Future<void> updateFilm(Film film) async {
+    await _denganLoading(() async {
+      await DbHelper.updateItem(film.id, film.toMap());
+
+      await muat();
+    });
+  }
+
+  Future<void> _denganLoading(Future<void> Function() aksi) async {
     isLoading.value = true;
+
     try {
-      await Future.delayed(const Duration(milliseconds: 600));
-      aksi();
+      await aksi();
     } finally {
       isLoading.value = false;
     }
   }
 
-  void hapusFilm(String id) {
-    daftarFilm.removeWhere((film) => film.id == id);
+  // Menghapus film dari SQLite.
+  Future<void> hapusFilm(String id) async {
+    await DbHelper.deleteItem(id);
+    await muat();
   }
 
-  void setPosterPath(String id, String path) {
-    final indeks = daftarFilm.indexWhere((f) => f.id == id);
+  // Menyimpan poster: Base64 untuk Web dan file lokal untuk Android.
+  Future<void> setPosterPath(String id, XFile foto) async {
+    final film = cariFilm(id);
+    if (film == null) return;
 
-    if (indeks >= 0) {
-      daftarFilm[indeks] = daftarFilm[indeks].copyWith(posterPath: path);
+    String posterPath;
+
+    if (kIsWeb) {
+      final bytes = await foto.readAsBytes();
+      posterPath = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+    } else {
+      final tujuan =
+          '${await getDatabasesPath()}/poster_${DateTime.now().millisecondsSinceEpoch}.jpg';
+
+      await foto.saveTo(tujuan);
+      posterPath = tujuan;
     }
+
+    await DbHelper.updateItem(
+      id,
+      film.copyWith(posterPath: posterPath).toMap(),
+    );
+
+    await muat();
   }
 
   void gantiFilter(String genre) {

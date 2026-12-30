@@ -228,20 +228,31 @@ class _KameraFilmPageState extends State<KameraFilmPage> {
     );
   }
 
-  void _gunakanFoto(XFile foto) {
-    Get.find<FilmController>().setPosterPath(widget.filmId, foto.path);
+  Future<void> _gunakanFoto(XFile foto) async {
+    try {
+      await Get.find<FilmController>().setPosterPath(widget.filmId, foto);
 
-    Get.back();
-    Get.back();
+      if (!mounted) return;
 
-    Get.snackbar(
-      'Poster diperbarui',
-      'Foto berhasil dipakai sebagai poster',
-      backgroundColor: warnaPrimary,
-      colorText: Colors.white,
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(12),
-    );
+      Get.back();
+      Get.back();
+
+      Get.snackbar(
+        'Poster diperbarui',
+        'Foto berhasil dipakai sebagai poster',
+        backgroundColor: warnaPrimary,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(12),
+      );
+    } catch (e) {
+      Get.snackbar(
+        'Gagal menyimpan poster',
+        'Terjadi kesalahan saat menyimpan foto: $e',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
   }
 
   Widget _bangunBody() {

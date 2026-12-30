@@ -1,8 +1,9 @@
 // Widget reusable: poster, kartu film list, dan kartu mini Beranda.
-import 'dart:typed_data';
+import 'dart:convert';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../models/film.dart';
 import '../utils/format_tanggal.dart';
@@ -46,6 +47,24 @@ class PosterFilm extends StatelessWidget {
       return _placeholder();
     }
 
+    // Membaca poster Base64 yang disimpan saat aplikasi berjalan di Web.
+    if (kIsWeb && path.startsWith('data:image/')) {
+      try {
+        final bagianBase64 = path.split(',').last;
+
+        return Image.memory(
+          base64Decode(bagianBase64),
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _placeholder(),
+        );
+      } catch (_) {
+        return _placeholder();
+      }
+    }
+
+    // Membaca poster berupa file lokal di Android.
     return FutureBuilder<Uint8List>(
       future: XFile(path).readAsBytes(),
       builder: (context, snapshot) {

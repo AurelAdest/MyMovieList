@@ -18,6 +18,28 @@ class Film {
     this.posterPath,
   });
 
+  // Mengubah objek Film menjadi Map untuk SQLite.
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'judul': judul,
+    'genre': genre,
+    'rating': rating,
+    'tglTonton': tglTonton.toIso8601String(),
+    'catatan': catatan,
+    'posterPath': posterPath,
+  };
+
+  // Mengubah data dari SQLite menjadi objek Film.
+  factory Film.fromMap(Map<String, Object?> m) => Film(
+    id: m['id'] as String,
+    judul: m['judul'] as String,
+    genre: m['genre'] as String,
+    rating: (m['rating'] as num).toDouble(),
+    tglTonton: DateTime.parse(m['tglTonton'] as String),
+    catatan: m['catatan'] as String? ?? '',
+    posterPath: m['posterPath'] as String?,
+  );
+
   Film copyWith({
     String? id,
     String? judul,
