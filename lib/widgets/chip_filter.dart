@@ -1,5 +1,7 @@
 // Widget reusable: chip filter genre dan warna per genre.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_colors.dart';
 
 Color warnaGenre(String genre) {
   switch (genre) {
@@ -39,8 +41,12 @@ class ChipFilter extends StatelessWidget {
       selected: aktif,
       showCheckmark: false,
       selectedColor: warna,
+      backgroundColor: AppColors.surface,
+      side: BorderSide(
+        color: aktif ? warna : AppColors.muted.withValues(alpha: 0.35),
+      ),
       labelStyle: TextStyle(
-        color: aktif ? Colors.white : null,
+        color: aktif ? Colors.white : AppColors.text,
         fontWeight: aktif ? FontWeight.bold : FontWeight.normal,
       ),
       onSelected: (_) => onTap(),

@@ -2,10 +2,11 @@
 import 'dart:convert';
 
 import 'package:cross_file/cross_file.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 
 import '../models/film.dart';
+import '../theme/app_colors.dart';
 import '../utils/format_tanggal.dart';
 import 'chip_filter.dart';
 
@@ -95,6 +96,8 @@ class PosterFilm extends StatelessWidget {
 class KartuFilm extends StatelessWidget {
   final Film film;
   final VoidCallback onTap;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
   final VoidCallback onLongPress;
   final VoidCallback onDoubleTap;
   final String heroTag;
@@ -103,6 +106,8 @@ class KartuFilm extends StatelessWidget {
     super.key,
     required this.film,
     required this.onTap,
+    required this.onEdit,
+    required this.onDelete,
     required this.onLongPress,
     required this.onDoubleTap,
     required this.heroTag,
@@ -111,6 +116,8 @@ class KartuFilm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -167,6 +174,20 @@ class KartuFilm extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(width: 4),
+              IconButton(
+                tooltip: 'Edit ${film.judul}',
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined),
+                color: AppColors.primary,
+                visualDensity: VisualDensity.compact,
+              ),
+              IconButton(
+                tooltip: 'Hapus ${film.judul}',
+                onPressed: onDelete,
+                icon: const Icon(Icons.delete_outline),
+                color: AppColors.primary,
+                visualDensity: VisualDensity.compact,
+              ),
             ],
           ),
         ),
@@ -192,6 +213,8 @@ class KartuFilmMini extends StatelessWidget {
     return SizedBox(
       width: 130,
       child: Card(
+        color: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         child: InkWell(

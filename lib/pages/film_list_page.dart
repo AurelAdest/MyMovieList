@@ -1,7 +1,7 @@
 // Tab Daftar Film: pencarian, chip filter genre, chip urutan, daftar film, dan FAB.
 // Interaksi item: tap = detail, long press = edit, double tap = hapus.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../controllers/film_controller.dart';
@@ -10,21 +10,26 @@ import '../widgets/chip_filter.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/form_film_dialog.dart';
 import '../widgets/kartu_film.dart';
+import '../theme/app_colors.dart';
 import 'film_detail_page.dart';
-import 'film_edit_page.dart';
 
 class FilmListPage extends StatelessWidget {
   const FilmListPage({super.key});
 
-  static const Color warnaUtama = Color(0xFF3A66B7);
-  static const Color warnaTeks = Color(0xFF26364D);
+  static const Color warnaUtama = AppColors.primary;
+  static const Color warnaTeks = AppColors.text;
 
   @override
   Widget build(BuildContext context) {
     final c = Get.find<FilmController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Film')),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Daftar Film'),
+        backgroundColor: warnaUtama,
+        foregroundColor: Colors.white,
+      ),
       body: Stack(
         children: [
           Column(
@@ -138,8 +143,10 @@ class FilmListPage extends StatelessWidget {
                             () => FilmDetailPage(film: film, heroTag: tag),
                           );
                         },
+                        onEdit: () => _editFilm(context, c, film),
+                        onDelete: () => _konfirmasiHapus(c, film),
                         onLongPress: () {
-                          _editFilm(c, film);
+                          _editFilm(context, c, film);
                         },
                         onDoubleTap: () {
                           _konfirmasiHapus(c, film);
@@ -157,7 +164,11 @@ class FilmListPage extends StatelessWidget {
               () => c.isLoading.value
                   ? Container(
                       color: Colors.black26,
-                      child: const Center(child: CircularProgressIndicator()),
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      ),
                     )
                   : const SizedBox.shrink(),
             ),
@@ -193,7 +204,6 @@ class FilmListPage extends StatelessWidget {
 
   void _tanyaTambah(BuildContext context) {
     final messenger = ScaffoldMessenger.of(context);
-
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -215,7 +225,7 @@ class FilmListPage extends StatelessWidget {
 
     Get.dialog(
       Dialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -255,27 +265,69 @@ class FilmListPage extends StatelessWidget {
     );
   }
 
-  Future<void> _editFilm(FilmController c, Film film) async {
-    final hasil = await Get.to<Film>(() => FilmEditPage(film: film));
+  Future<void> _editFilm(
+    BuildContext context,
+    FilmController c,
+    Film film,
+  ) async {
+    final hasil = await showModalBottomSheet<Film>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: AppColors.surface,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Edit Film',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: warnaUtama,
+                ),
+              ),
+              const SizedBox(height: 16),
+              FormFilm(
+                filmAwal: film,
+                labelSubmit: 'PERBARUI',
+                onBatal: () => Navigator.pop(context),
+                onSubmit: (updatedFilm) => Navigator.pop(context, updatedFilm),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
 
     if (hasil != null) {
-      await c.updateFilm(hasil);
+      try {
+        await c.updateFilm(hasil);
 
-      Get.snackbar(
-        'Film diperbarui',
-        'Film "${hasil.judul}" berhasil diperbarui',
-        backgroundColor: warnaUtama,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-        margin: const EdgeInsets.all(12),
-      );
+        Get.snackbar(
+          'Film diperbarui',
+          'Film "${hasil.judul}" berhasil diperbarui',
+          backgroundColor: warnaUtama,
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+          margin: const EdgeInsets.all(12),
+        );
+      } catch (error) {
+        Get.snackbar('Gagal memperbarui film', error.toString());
+      }
     }
   }
 
   void _konfirmasiHapus(FilmController c, Film film) {
     Get.dialog(
       AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         title: const Text('Konfirmasi', style: TextStyle(color: warnaTeks)),
         content: Text(
           'Hapus film ${film.judul}?',
@@ -283,6 +335,7 @@ class FilmListPage extends StatelessWidget {
         ),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: warnaUtama),
             onPressed: () => Get.back(),
             child: const Text('BATAL', style: TextStyle(color: warnaUtama)),
           ),
@@ -291,18 +344,22 @@ class FilmListPage extends StatelessWidget {
               backgroundColor: warnaUtama,
               foregroundColor: Colors.white,
             ),
-            onPressed: () {
-              c.hapusFilm(film.id);
-              Get.back();
-
-              Get.snackbar(
-                'Film dihapus',
-                '"${film.judul}" berhasil dihapus',
-                backgroundColor: Colors.red,
-                colorText: Colors.white,
-                snackPosition: SnackPosition.BOTTOM,
-                margin: const EdgeInsets.all(12),
-              );
+            onPressed: () async {
+              try {
+                await c.hapusFilm(film.id);
+                Get.back();
+                Get.snackbar(
+                  'Film dihapus',
+                  '"${film.judul}" berhasil dihapus',
+                  backgroundColor: Colors.red,
+                  colorText: Colors.white,
+                  snackPosition: SnackPosition.BOTTOM,
+                  margin: const EdgeInsets.all(12),
+                );
+              } catch (error) {
+                Get.back();
+                Get.snackbar('Gagal menghapus film', error.toString());
+              }
             },
             child: const Text('OK'),
           ),

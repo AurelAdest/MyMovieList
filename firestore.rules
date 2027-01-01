@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /diskusi_film_komunitas/{noteId} {
+      function signedIn() {
+        return request.auth != null;
+      }
+
+      function validNote() {
+        let data = request.resource.data;
+        return data.keys().hasAll([
+                 'judulDiskusi',
+                 'topik',
+                 'isi',
+                 'namaAlias',
+                 'pemilikId',
+                 'dibuatPada'
+               ])
+            && data.keys().hasOnly([
+                 'judulDiskusi',
+                 'topik',
+                 'isi',
+                 'namaAlias',
+                 'pemilikId',
+                 'dibuatPada'
+               ])
+            && data.judulDiskusi is string
+            && data.judulDiskusi.size() > 0
+            && data.judulDiskusi.size() <= 100
+            && data.topik is string
+            && data.topik.size() > 0
+            && data.topik.size() <= 80
+            && data.isi is string
+            && data.isi.size() > 0
+            && data.isi.size() <= 2000
+            && data.namaAlias is string
+            && data.namaAlias.size() > 0
+            && data.namaAlias.size() <= 40
+            && data.pemilikId == request.auth.uid;
+      }
+
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && validNote()
+                    && request.resource.data.dibuatPada == request.time;
+      allow update: if signedIn()
+                    && resource.data.pemilikId == request.auth.uid
+                    && validNote()
+                    && request.resource.data.dibuatPada == resource.data.dibuatPada;
+      allow delete: if signedIn()
+                    && resource.data.pemilikId == request.auth.uid;
+    }
+  }
+}

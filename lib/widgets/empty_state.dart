@@ -1,5 +1,7 @@
 // Widget reusable: ilustrasi empty state dari ikon yang ditumpuk.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_colors.dart';
 
 class EmptyState extends StatelessWidget {
   final IconData ikon;
@@ -15,7 +17,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const warna = Color(0xFF3A66B7);
+    const warna = AppColors.primary;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -85,7 +87,7 @@ class EmptyState extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF26364D),
+                        color: AppColors.text,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -93,7 +95,7 @@ class EmptyState extends StatelessWidget {
                     Text(
                       pesan,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFF26364D)),
+                      style: const TextStyle(color: AppColors.text),
                     ),
                   ],
                 ),

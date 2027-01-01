@@ -1,9 +1,10 @@
 // Halaman Edit film: form pre-filled, tombol BATAL dan PERBARUI.
 // Hasil edit dikirim balik ke halaman sebelumnya lewat Get.back(result: ...).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../models/film.dart';
+import '../theme/app_colors.dart';
 import '../widgets/form_film_dialog.dart';
 
 class FilmEditPage extends StatelessWidget {
@@ -14,7 +15,12 @@ class FilmEditPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit Film')),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Edit Film'),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: FormFilm(

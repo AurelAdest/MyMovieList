@@ -1,19 +1,14 @@
 // Halaman Detail film: poster, genre, rating bintang, tanggal, catatan.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import 'kamera_page.dart';
 import '../controllers/film_controller.dart';
 import '../models/film.dart';
+import '../theme/app_colors.dart';
 import '../utils/format_tanggal.dart';
 import '../widgets/chip_filter.dart';
 import '../widgets/kartu_film.dart';
-
-const Color warnaPrimary = Color(0xFF3A66B7);
-const Color warnaNavy = Color(0xFF24477F);
-const Color warnaBackground = Color(0xFFEAF0FA);
-const Color warnaCard = Color(0xFFFFFFFF);
-const Color warnaText = Color(0xFF26364D);
 
 class FilmDetailPage extends StatelessWidget {
   final Film film;
@@ -36,7 +31,10 @@ class FilmDetailPage extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           '${rating.toStringAsFixed(1)}/10',
-          style: const TextStyle(fontWeight: FontWeight.bold, color: warnaText),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: AppColors.text,
+          ),
         ),
       ],
     );
@@ -53,10 +51,10 @@ class FilmDetailPage extends StatelessWidget {
       );
 
       return Scaffold(
-        backgroundColor: warnaBackground,
+        backgroundColor: AppColors.background,
         appBar: AppBar(
           title: const Text('Detail Film'),
-          backgroundColor: warnaNavy,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
         ),
         body: SingleChildScrollView(
@@ -79,7 +77,7 @@ class FilmDetailPage extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: warnaText,
+                        color: AppColors.text,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -99,12 +97,12 @@ class FilmDetailPage extends StatelessWidget {
                         const Icon(
                           Icons.calendar_today,
                           size: 18,
-                          color: warnaPrimary,
+                          color: AppColors.primary,
                         ),
                         const SizedBox(width: 8),
                         Text(
                           formatTanggal(filmTerbaru.tglTonton),
-                          style: const TextStyle(color: warnaText),
+                          style: const TextStyle(color: AppColors.text),
                         ),
                       ],
                     ),
@@ -112,7 +110,8 @@ class FilmDetailPage extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: Card(
-                        color: warnaCard,
+                        color: AppColors.surface,
+                        surfaceTintColor: Colors.transparent,
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -123,7 +122,7 @@ class FilmDetailPage extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: warnaText,
+                                  color: AppColors.text,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -131,7 +130,7 @@ class FilmDetailPage extends StatelessWidget {
                                 filmTerbaru.catatan.isEmpty
                                     ? 'Tidak ada catatan.'
                                     : filmTerbaru.catatan,
-                                style: const TextStyle(color: warnaText),
+                                style: const TextStyle(color: AppColors.text),
                               ),
                             ],
                           ),
@@ -146,7 +145,7 @@ class FilmDetailPage extends StatelessWidget {
         ),
         floatingActionButton: FloatingActionButton(
           tooltip: 'Ambil foto poster',
-          backgroundColor: warnaPrimary,
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           onPressed: () => Get.to(() => KameraFilmPage(filmId: filmTerbaru.id)),
           child: const Icon(Icons.camera_alt),

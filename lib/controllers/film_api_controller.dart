@@ -23,7 +23,7 @@ class FilmApiController extends GetxController {
       final data = await _service.getFilm();
       daftarFilmApi.assignAll(data);
     } catch (e) {
-      errorApi.value = e.toString();
+      _setError(e);
     } finally {
       isLoadingApi.value = false;
     }
@@ -43,9 +43,9 @@ class FilmApiController extends GetxController {
         'catatan': catatan,
       });
 
-      await muatFilmApi();
+      await _refreshAfterMutation();
     } catch (e) {
-      errorApi.value = e.toString();
+      _setError(e);
       rethrow;
     }
   }
@@ -65,9 +65,9 @@ class FilmApiController extends GetxController {
         'catatan': catatan,
       });
 
-      await muatFilmApi();
+      await _refreshAfterMutation();
     } catch (e) {
-      errorApi.value = e.toString();
+      _setError(e);
       rethrow;
     }
   }
@@ -75,10 +75,28 @@ class FilmApiController extends GetxController {
   Future<void> hapusFilmApi(String id) async {
     try {
       await _service.hapusFilm(id);
-      await muatFilmApi();
+      await _refreshAfterMutation();
     } catch (e) {
-      errorApi.value = e.toString();
+      _setError(e);
       rethrow;
     }
+  }
+
+  Future<void> _refreshAfterMutation() async {
+    isLoadingApi.value = true;
+    errorApi.value = '';
+    try {
+      final data = await _service.getFilm();
+      daftarFilmApi.assignAll(data);
+    } catch (error) {
+      _setError(error);
+      rethrow;
+    } finally {
+      isLoadingApi.value = false;
+    }
+  }
+
+  void _setError(Object error) {
+    errorApi.value = error.toString();
   }
 }

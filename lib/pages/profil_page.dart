@@ -1,8 +1,9 @@
 // Tab Profil: form biodata dengan icon prefix dan tombol Simpan.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../controllers/film_controller.dart';
+import '../theme/app_colors.dart';
 
 class ProfilPage extends StatefulWidget {
   const ProfilPage({super.key});
@@ -12,7 +13,7 @@ class ProfilPage extends StatefulWidget {
 }
 
 class _ProfilPageState extends State<ProfilPage> {
-  static const Color warnaUtama = Color(0xFF3A66B7);
+  static const Color warnaUtama = AppColors.primary;
 
   final _namaCtrl = TextEditingController();
   final _nimCtrl = TextEditingController();
@@ -49,6 +50,7 @@ class _ProfilPageState extends State<ProfilPage> {
         const SnackBar(
           content: Text('Isi semua kolom terlebih dahulu'),
           behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.primary,
         ),
       );
       return;
@@ -87,11 +89,11 @@ class _ProfilPageState extends State<ProfilPage> {
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: Colors.grey.shade400),
+            borderSide: const BorderSide(color: AppColors.muted),
           ),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: AppColors.surface,
         ),
       ),
     );
@@ -100,6 +102,7 @@ class _ProfilPageState extends State<ProfilPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
           'Profil',

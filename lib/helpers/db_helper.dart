@@ -54,10 +54,27 @@ class DbHelper {
   static Future<void> deleteItem(Object id, {String tabel = 'film'}) async {
     final database = await db();
 
-    await database.delete(tabel, where: 'id = ?', whereArgs: [id]);
-
     if (tabel == 'film') {
       await database.delete('lokasi', where: 'filmId = ?', whereArgs: [id]);
     }
+
+    await database.delete(tabel, where: 'id = ?', whereArgs: [id]);
+  }
+
+  static Future<int> addLokasi(Map<String, Object?> data) async {
+    return (await db()).insert('lokasi', data);
+  }
+
+  static Future<List<Map<String, Object?>>> readLokasi() async {
+    return (await db()).rawQuery('''
+      SELECT lokasi.*, film.judul AS filmJudul
+      FROM lokasi
+      INNER JOIN film ON film.id = lokasi.filmId
+      ORDER BY lokasi.id DESC
+    ''');
+  }
+
+  static Future<void> deleteLokasi(int id) async {
+    await (await db()).delete('lokasi', where: 'id = ?', whereArgs: [id]);
   }
 }

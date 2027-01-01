@@ -1,12 +1,13 @@
 // Halaman utama: Bottom Navigation 3 tab dengan IndexedStack.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import 'beranda_page.dart';
 import 'film_list_page.dart';
-import 'film_api_page.dart';
+import 'features_page.dart';
 import 'profil_page.dart';
+import '../theme/app_colors.dart';
 
 class HomePage extends StatelessWidget {
   HomePage({super.key});
@@ -16,6 +17,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Obx(
         () => IndexedStack(
           index: _indeks.value,
@@ -23,38 +25,38 @@ class HomePage extends StatelessWidget {
             const BerandaPage(),
             const FilmListPage(),
             const ProfilPage(),
-            FilmApiPage(),
+            const FeaturesPage(),
           ],
         ),
       ),
       bottomNavigationBar: Obx(
         () => NavigationBar(
-          backgroundColor: Colors.white,
-          indicatorColor: const Color(0xFF3A66B7).withValues(alpha: 0.15),
+          backgroundColor: AppColors.surface,
+          indicatorColor: AppColors.primary.withValues(alpha: 0.15),
           selectedIndex: _indeks.value,
           onDestinationSelected: (index) {
             _indeks.value = index;
           },
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
+              icon: Icon(Icons.home_outlined, color: AppColors.muted),
+              selectedIcon: Icon(Icons.home, color: AppColors.primary),
               label: 'Beranda',
             ),
             NavigationDestination(
-              icon: Icon(Icons.movie_outlined),
-              selectedIcon: Icon(Icons.movie),
+              icon: Icon(Icons.movie_outlined, color: AppColors.muted),
+              selectedIcon: Icon(Icons.movie, color: AppColors.primary),
               label: 'Daftar Film',
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
+              icon: Icon(Icons.person_outline, color: AppColors.muted),
+              selectedIcon: Icon(Icons.person, color: AppColors.primary),
               label: 'Profil',
             ),
             NavigationDestination(
-              icon: Icon(Icons.cloud_outlined),
-              selectedIcon: Icon(Icons.cloud),
-              label: 'Film API',
+              icon: Icon(Icons.cloud_outlined, color: AppColors.muted),
+              selectedIcon: Icon(Icons.apps, color: AppColors.primary),
+              label: 'Fitur',
             ),
           ],
         ),

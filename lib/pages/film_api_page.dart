@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../controllers/film_api_controller.dart';
+import '../theme/app_colors.dart';
 
 class FilmApiPage extends StatelessWidget {
   FilmApiPage({super.key});
@@ -16,6 +17,21 @@ class FilmApiPage extends StatelessWidget {
 
   final TextEditingController catatanController = TextEditingController();
 
+  InputDecoration _inputDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      border: const OutlineInputBorder(),
+      enabledBorder: const OutlineInputBorder(
+        borderSide: BorderSide(color: AppColors.muted),
+      ),
+      focusedBorder: const OutlineInputBorder(
+        borderSide: BorderSide(color: AppColors.primary, width: 2),
+      ),
+      filled: true,
+      fillColor: AppColors.surface,
+    );
+  }
+
   void tampilkanForm({Map<String, dynamic>? film}) {
     judulController.text = film?['judul']?.toString() ?? '';
     genreController.text = film?['genre']?.toString() ?? '';
@@ -24,6 +40,7 @@ class FilmApiPage extends StatelessWidget {
 
     Get.dialog(
       AlertDialog(
+        backgroundColor: AppColors.surface,
         title: Text(film == null ? 'Tambah Film API' : 'Edit Film API'),
         content: SingleChildScrollView(
           child: Column(
@@ -31,27 +48,39 @@ class FilmApiPage extends StatelessWidget {
             children: [
               TextField(
                 controller: judulController,
-                decoration: const InputDecoration(labelText: 'Judul Film'),
+                decoration: _inputDecoration('Judul Film'),
+                cursorColor: AppColors.primary,
               ),
               TextField(
                 controller: genreController,
-                decoration: const InputDecoration(labelText: 'Genre'),
+                decoration: _inputDecoration('Genre'),
+                cursorColor: AppColors.primary,
               ),
               TextField(
                 controller: ratingController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Rating'),
+                decoration: _inputDecoration('Rating'),
+                cursorColor: AppColors.primary,
               ),
               TextField(
                 controller: catatanController,
-                decoration: const InputDecoration(labelText: 'Catatan'),
+                decoration: _inputDecoration('Catatan'),
+                cursorColor: AppColors.primary,
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Batal')),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+            onPressed: () => Get.back(),
+            child: const Text('Batal'),
+          ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () async {
               final judul = judulController.text.trim();
               final genre = genreController.text.trim();
@@ -62,6 +91,8 @@ class FilmApiPage extends StatelessWidget {
                 Get.snackbar(
                   'Data belum lengkap',
                   'Isi judul, genre, dan rating dengan benar.',
+                  backgroundColor: AppColors.primary,
+                  colorText: Colors.white,
                 );
                 return;
               }
@@ -91,9 +122,16 @@ class FilmApiPage extends StatelessWidget {
                   film == null
                       ? 'Film berhasil ditambahkan.'
                       : 'Film berhasil diperbarui.',
+                  backgroundColor: AppColors.primary,
+                  colorText: Colors.white,
                 );
               } catch (e) {
-                Get.snackbar('Gagal', e.toString());
+                Get.snackbar(
+                  'Gagal',
+                  e.toString(),
+                  backgroundColor: Colors.red,
+                  colorText: Colors.white,
+                );
               }
             },
             child: const Text('Simpan'),
@@ -106,10 +144,17 @@ class FilmApiPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Film dari MockAPI')),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Film dari MockAPI'),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+      ),
       body: Obx(() {
         if (controller.isLoadingApi.value) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
         }
 
         if (controller.errorApi.value.isNotEmpty) {
@@ -120,6 +165,10 @@ class FilmApiPage extends StatelessWidget {
                 Text(controller.errorApi.value),
                 const SizedBox(height: 12),
                 FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                  ),
                   onPressed: controller.muatFilmApi,
                   child: const Text('Coba Lagi'),
                 ),
@@ -133,6 +182,7 @@ class FilmApiPage extends StatelessWidget {
         }
 
         return RefreshIndicator(
+          color: AppColors.primary,
           onRefresh: controller.muatFilmApi,
           child: ListView.builder(
             padding: const EdgeInsets.all(16),
@@ -141,6 +191,8 @@ class FilmApiPage extends StatelessWidget {
               final film = controller.daftarFilmApi[index];
 
               return Card(
+                color: AppColors.surface,
+                surfaceTintColor: Colors.transparent,
                 margin: const EdgeInsets.only(bottom: 12),
                 child: ListTile(
                   title: Text(film['judul']?.toString() ?? ''),
@@ -159,6 +211,8 @@ class FilmApiPage extends StatelessWidget {
                           middleText: 'Yakin ingin menghapus film ini?',
                           textCancel: 'Batal',
                           textConfirm: 'Hapus',
+                          buttonColor: AppColors.primary,
+                          cancelTextColor: AppColors.primary,
                           confirmTextColor: Colors.white,
                           onConfirm: () async {
                             try {
@@ -169,10 +223,17 @@ class FilmApiPage extends StatelessWidget {
                               Get.snackbar(
                                 'Berhasil',
                                 'Film berhasil dihapus.',
+                                backgroundColor: AppColors.primary,
+                                colorText: Colors.white,
                               );
                             } catch (e) {
                               Get.back();
-                              Get.snackbar('Gagal', e.toString());
+                              Get.snackbar(
+                                'Gagal',
+                                e.toString(),
+                                backgroundColor: Colors.red,
+                                colorText: Colors.white,
+                              );
                             }
                           },
                         );
@@ -190,6 +251,8 @@ class FilmApiPage extends StatelessWidget {
         );
       }),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         onPressed: () => tampilkanForm(),
         child: const Icon(Icons.add),
       ),

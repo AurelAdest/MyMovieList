@@ -2,16 +2,16 @@
 import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../controllers/film_controller.dart';
+import '../theme/app_colors.dart';
 
-const Color warnaPrimary = Color(0xFF3A66B7);
-const Color warnaNavy = Color(0xFF24477F);
-const Color warnaBackground = Color(0xFFEAF0FA);
-const Color warnaCard = Color(0xFFFFFFFF);
-const Color warnaText = Color(0xFF26364D);
+const Color warnaPrimary = AppColors.primary;
+const Color warnaBackground = AppColors.background;
+const Color warnaCard = AppColors.surface;
+const Color warnaText = AppColors.text;
 
 class KameraFilmPage extends StatefulWidget {
   final String filmId;
@@ -351,7 +351,7 @@ class _KameraFilmPageState extends State<KameraFilmPage> {
       backgroundColor: warnaBackground,
       appBar: AppBar(
         title: const Text('Ambil Foto Poster'),
-        backgroundColor: warnaNavy,
+        backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
       body: _bangunBody(),

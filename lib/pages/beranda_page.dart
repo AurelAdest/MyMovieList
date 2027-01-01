@@ -1,8 +1,9 @@
 // Tab Beranda: header gradient, kartu statistik, 3 film terbaru.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../controllers/film_controller.dart';
+import '../theme/app_colors.dart';
 import '../utils/statistik.dart';
 import '../widgets/kartu_film.dart';
 import 'film_detail_page.dart';
@@ -15,6 +16,7 @@ class BerandaPage extends StatelessWidget {
     final c = Get.find<FilmController>();
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,7 +31,7 @@ class BerandaPage extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF3A66B7), Color(0xFF3A66B7)],
+                      colors: [AppColors.primary, AppColors.primaryDark],
                     ),
                     borderRadius: BorderRadius.vertical(
                       bottom: Radius.circular(28),
@@ -91,7 +93,7 @@ class BerandaPage extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF26364D),
+                  color: AppColors.text,
                 ),
               ),
             ),
@@ -148,6 +150,8 @@ class BerandaPage extends StatelessWidget {
       final data = c.daftarFilm.toList();
 
       return Card(
+        color: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 6,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
@@ -195,7 +199,7 @@ class _Metrik extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(ikon, color: const Color(0xFF3A66B7)),
+        Icon(ikon, color: AppColors.primary),
         const SizedBox(height: 4),
         Text(
           nilai,
@@ -204,7 +208,7 @@ class _Metrik extends StatelessWidget {
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF26364D),
+            color: AppColors.text,
           ),
         ),
         Text(

@@ -8,9 +8,11 @@ import 'package:sqflite/sqflite.dart';
 
 import '../helpers/db_helper.dart';
 import '../models/film.dart';
+import '../models/film_location.dart';
 
 class FilmController extends GetxController {
   final daftarFilm = <Film>[].obs;
+  final daftarLokasi = <FilmLocation>[].obs;
 
   final filterGenre = ''.obs;
   final namaPengguna = 'Movie Lover'.obs;
@@ -74,6 +76,9 @@ class FilmController extends GetxController {
   void onInit() {
     super.onInit();
     muat();
+    muatLokasi().catchError((error) {
+      debugPrint('Gagal membaca lokasi film: $error');
+    });
   }
 
   Future<void> muat() async {
@@ -83,6 +88,11 @@ class FilmController extends GetxController {
     } catch (e) {
       debugPrint('Gagal membaca database: $e');
     }
+  }
+
+  Future<void> muatLokasi() async {
+    final data = await DbHelper.readLokasi();
+    daftarLokasi.assignAll(data.map(FilmLocation.fromMap));
   }
 
   // Menambahkan film ke SQLite.
@@ -116,6 +126,27 @@ class FilmController extends GetxController {
   Future<void> hapusFilm(String id) async {
     await DbHelper.deleteItem(id);
     await muat();
+    await muatLokasi();
+  }
+
+  Future<void> tambahLokasi({
+    required String filmId,
+    required String address,
+    required double latitude,
+    required double longitude,
+  }) async {
+    await DbHelper.addLokasi({
+      'filmId': filmId,
+      'address': address,
+      'latitude': latitude,
+      'longitude': longitude,
+    });
+    await muatLokasi();
+  }
+
+  Future<void> hapusLokasi(int id) async {
+    await DbHelper.deleteLokasi(id);
+    await muatLokasi();
   }
 
   // Menyimpan poster: Base64 untuk Web dan file lokal untuk Android.
